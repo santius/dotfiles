@@ -126,19 +126,11 @@ if (( $+commands[brew] )); then
     fi
 fi
 
-# Homebrew completions - guard against missing files to avoid compinit errors
-#
-# If you see errors like:
-#   compinit:527: no such file or directory: /opt/homebrew/share/zsh/site-functions/_brew_services
-# it's because a stale symlink points to a completion that isn't installed.
-# To restore the completion, install or reinstall the package that provides it, e.g:
-#   brew install brew-services
-# or remove the stale symlink under $(brew --prefix)/share/zsh/site-functions.
+# Add Homebrew's completions before initializing compinit.
 if [[ -n "$__DOTFILES_BREW_PREFIX" ]]; then
     BREW_SITE_FUNCTIONS="${__DOTFILES_BREW_PREFIX}/share/zsh/site-functions"
 
-    # Only add Homebrew completions to FPATH when the directory exists and contains files
-    if [ -d "$BREW_SITE_FUNCTIONS" ] && [ "$(command ls -A "$BREW_SITE_FUNCTIONS" 2>/dev/null)" ]; then
+    if [[ -d "$BREW_SITE_FUNCTIONS" ]]; then
         FPATH="$BREW_SITE_FUNCTIONS:${FPATH}"
     fi
 fi

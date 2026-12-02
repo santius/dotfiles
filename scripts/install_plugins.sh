@@ -11,20 +11,27 @@ echo "Installing Oh My Zsh plugins..."
 
 # Setup Homebrew completions
 echo "Setting up Homebrew completions..."
-if type brew &>/dev/null; then
+if type brew &>/dev/null && brew_prefix="$(brew --prefix)" && [[ -n "$brew_prefix" ]]; then
+    brew_site_functions="$brew_prefix/share/zsh/site-functions"
 
     # Create the completions directory if it doesn't exist
-    mkdir -p "$(brew --prefix)/share/zsh/site-functions"
+    mkdir -p "$brew_site_functions"
+
+    # Clean up a dangling link created by older versions of this installer.
+    # Homebrew's _brew completion already handles the services subcommand.
+    services_completion="$brew_site_functions/_brew_services"
+    legacy_target="$brew_prefix/opt/brew-services/share/zsh/site-functions/_brew_services"
+    if [[ -L "$services_completion" && ! -e "$services_completion" &&
+          "$(readlink "$services_completion")" == "$legacy_target" ]]; then
+        rm "$services_completion"
+    fi
 
     # Link all Homebrew completions
     brew completions link
 
-    # Specifically link brew-services completion
-    ln -sf "$(brew --prefix)/opt/brew-services/share/zsh/site-functions/_brew_services" "$(brew --prefix)/share/zsh/site-functions/_brew_services"
-
     # Update FPATH (initialize if necessary)
     FPATH=${FPATH:-}
-    FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
+    FPATH="$brew_site_functions:${FPATH}"
 
     # Regenerate completions only if zsh is available
     if command -v zsh >/dev/null 2>&1; then
