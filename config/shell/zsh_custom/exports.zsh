@@ -176,3 +176,11 @@ _export_if_unset ASDF_DATA_DIR "$HOME/.asdf"
 # --------------------------------------------------------------------------
 
 _export_if_unset CURL_SSL_VERIFY 'true'
+
+
+if [ -f ~/.secrets ]; then
+  set -a
+  source ~/.secrets
+  set +a
+fi
+
